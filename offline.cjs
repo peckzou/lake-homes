@@ -1,0 +1,21 @@
+const {chromium}=require('playwright'),fs=require('fs'),assert=require('assert')
+;(async()=>{
+let b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+try{
+let p=await b.newPage({viewport:{width:460,height:350},hasTouch:true})
+await p.context().setOffline(true)
+p.on('pageerror',console.log)
+await p.setContent(fs.readFileSync('dist/index.html','utf8'),{timeout:40000})
+await p.waitForSelector('#load',{state:'hidden'})
+const info=async()=>console.log(await p.evaluate(()=>[mode.textContent,document.querySelector('#where').textContent,action.textContent]))
+await info()
+await p.keyboard.down('s')
+await p.waitForFunction(()=>document.querySelector('#where').textContent==='木栈桥',null,{timeout:30000})
+await p.keyboard.up('s');await info()
+await p.keyboard.press('r')
+await p.tap('#act');await info();assert((await p.innerText('#mode')).includes('划船'))
+await p.tap('#act');await info();assert((await p.innerText('#mode')).includes('步行'))
+await p.tap('#help');await p.waitForSelector('#guide[open]');await p.tap('#back')
+console.log('OK')
+}finally{await b.close()}
+})()

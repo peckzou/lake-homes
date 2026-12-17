@@ -1,0 +1,25 @@
+<!doctype html><html lang="zh"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><link rel="icon" href="data:,"><title>湖心慢游 · 小岛漫游记</title>
+<style>
+*{box-sizing:border-box;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none}
+:root{font:600 15px/1.4 "PingFang SC","Microsoft YaHei",sans-serif;color:#25483e}body{margin:0;overflow:hidden;background:#9dd5cf}
+canvas,#load{position:fixed;inset:0}#load{background:#f6f3d7;z-index:7;display:grid;place-items:center;letter-spacing:.2em}header,footer,#tools,#left,#act,#joy,#hint{position:fixed;z-index:2;display:flex;align-items:center;gap:10px}
+header{top:max(20px,env(safe-area-inset-top));left:22px;background:#fffbe8f5;border-radius:40px;padding:6px 20px 6px 6px;box-shadow:0 3px 0 #32523d38}
+#badge{width:43px;height:43px;display:grid;place-items:center;background:#438663;border-radius:50%;color:#ffe7a1}svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}#badge svg{width:30px;height:30px}small{display:block;font-size:10px;color:#638367;letter-spacing:.16em}
+#tools{right:22px;top:max(22px,env(safe-area-inset-top))}button{display:grid;place-items:center;border:0;border-radius:50px;height:46px;min-width:46px;color:inherit;background:#fffbeaf5;font:inherit;box-shadow:0 4px 0 #183d3950;cursor:pointer}button:active{transform:translateY(2px)}button:hover{background:#ffec9e}
+footer{bottom:20px;left:50%;transform:translateX(-50%);padding:10px 20px;border-radius:32px;background:#143935cc;color:white;white-space:nowrap;font-size:13px;gap:18px;pointer-events:none}kbd{font:600 12px system-ui;border:1px solid #ffffff8a;border-radius:5px;padding:1px 6px;margin-right:5px}
+#act{bottom:84px;left:50%;transform:translateX(-50%);padding:0 22px 0 13px;background:#ffdf81;color:#44391c;height:50px;box-shadow:0 4px 0 #ae7337;border:2px solid #ffefbe;white-space:nowrap}#hint{top:18%;left:50%;transform:translateX(-50%);color:white;background:#164f45dd;border-radius:30px;padding:10px 18px;white-space:nowrap;pointer-events:none}#joy{display:none;width:116px;height:116px;border:2px solid #fff9;background:#244c444a;border-radius:100%;left:30px;bottom:38px;justify-content:center}#stick{background:#fff8dfee;width:51px;height:51px;border-radius:50%;box-shadow:0 4px 0 #32523d66;pointer-events:none}
+[hidden]{display:none!important}dialog{border:0;background:#fffbe9;color:inherit;border-radius:26px;padding:24px;width:min(390px,90vw);box-shadow:0 12px 55px #19383155}dialog::backdrop{background:#142d3660}dialog button{width:100%;background:#ffdf81;margin-top:18px}dialog p{font-weight:500}h2{margin:0}#map{width:100%;border-radius:15px;position:relative;overflow:hidden}#map img{width:100%;display:block}#map i{position:absolute;border:2px solid white;width:12px;height:12px;border-radius:50%;box-shadow:0 1px 4px #1118;transform:translate(-50%,-50%);background:#ef583c}
+@media(pointer:coarse),(max-width:760px){footer{display:none}#joy{display:flex}#act{left:auto;right:24px;bottom:65px;transform:none}header{left:12px;zoom:.86}#tools{right:12px;gap:6px;zoom:.86}#hint{font-size:13px}}
+
+#trips{display:flex;gap:8px}#trips button{margin:0;min-width:0;background:#daead4;height:38px}
+#exit{position:fixed;z-index:3;left:22px;top:89px;height:36px;padding:0 15px;font-size:14px}
+dialog{max-height:90dvh;overflow:auto;touch-action:pan-y}dialog *{touch-action:pan-y}
+#guide p{font-size:14px;margin:11px 0}
+@media(max-width:760px){#exit{top:75px;left:12px}#hint{top:24%}header{padding-right:10px}}
+</style><body><div id="load">正在唤醒湖心岛…</div><canvas id="lake"></canvas>
+<header><span id="badge"><svg viewBox="0 0 32 32"><path d="M16 18C-3 7 15 0 16 10C23-2 34 8 16 18ZM16 18C4 7 0 23 11 22C6 33 19 33 16 18ZM16 18Q24 19 26 28"/></svg></span><div><small id="mode">湖心慢游 · 步行</small><span id="where">花叶岛</span></div></header>
+<div id="tools"><button id="zoom" title="远近视角 (V)" aria-label="远近视角"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button><button id="home" title="回到桥头 (R)" aria-label="回到桥头"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M6 9v11h4v-6h4v6h4V9"/></svg></button><button id="help" title="地图与操作" aria-label="地图与操作"><svg viewBox="0 0 24 24"><path d="m3 5 6-2 6 3 6-2v15l-6 2-6-3-6 2ZM9 3v15M15 6v15"/></svg></button></div>
+<button id="exit" hidden>← 出门</button><div id="joy"><div id="stick"></div></div><button id="act"><svg viewBox="0 0 24 24"><path d="M2 12h20l-4 6H6ZM4 21q4-2 8 0t8 0M8 8l9-6m-4 2 5 8"/></svg><span id="action">上船</span></button><div id="hint" hidden></div>
+<footer><span><kbd>W A S D</kbd>移动</span><span><kbd>E</kbd>互动</span><span>拖动转视角</span><span>滚轮缩放</span></footer>
+<dialog id="guide"><h2>湖心慢游</h2><p>红点是你，金点是船。点击下方屋名可到门前。</p><div id="map"><img src="MAPDATA"><i id="gold" style="background:#ffba21"></i><i id="red"></i></div><div id="trips"></div><p>靠近门或金色标记，按 E 或点互动按钮。在屋内可点左上角「出门」。</p><p>用方向键、WASD 或左侧摇杆移动。拖动画面环顾四周，滚轮或右上角按钮切换远近。</p><p>靠近船按 E 或点「上船」。划到可走的岸边再按 E 下船。找不到船时，在岸边点「唤船」。</p><button id="back">继续漫游</button></dialog>
+<script>CODEHERE</script>
